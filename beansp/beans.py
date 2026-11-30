@@ -4301,17 +4301,18 @@ persistent anisotropy factor (xi_p), burst anisotropy factor (xi_b)""".format(
                 # plot the chains:
 
                 logger.info("plotting the chains...")
-                labels = [
-                    "$X$",
-                    "$Z$",
-                    "$Q_b$",
-                    "$d$",
-                    "$\\xi_b$",
-                    "$\\xi_p$",
-                    "$M$",
-                    "$R$",
-                    "$f_t$",
-                ]
+                # labels = [
+                #     "$X$",
+                #     "$Z$",
+                #     "$Q_b$",
+                #     "$d$",
+                #     "$\\xi_b$",
+                #     "$\\xi_p$",
+                #     "$M$",
+                #     "$R$",
+                #     "$f_t$",
+                # ]
+                labels = self.tuple_order
                 # plt.clf()
                 fig, axes = plt.subplots(self.ndim, 1, sharex=True, figsize=figsize)
 
@@ -4571,22 +4572,51 @@ persistent anisotropy factor (xi_p), burst anisotropy factor (xi_b)""".format(
                 # this fails with inhomogeneous arrays; need to do something
                 # a bit more complicated
                 # fpred = (np.array(e_b).T*self.fluen_fac/np.array(xib)/np.array(distance)**2).T
-                _fpred = [
-                    list(
-                        np.array(_e_b)
-                        * self.fluen_fac
-                        / self.samples[_i, 4]
-                        / self.samples[_i, 3] ** 2
+                _fpred = []
+
+                for _i, _e_b in enumerate(e_b):
+                    if "dist" in self.tuple_order:
+                        dist = self.samples[_i, self.tuple_order.index("dist")]
+                    else:
+                        dist = self.default_theta["dist"]
+
+                    if "xi_b" in self.tuple_order:
+                        xi_b = self.samples[_i, self.tuple_order.index("xi_b")]
+                    else:
+                        xi_b = self.default_theta["xi_b"]
+
+                    _fpred.append(
+                        list(np.array(_e_b) * self.fluen_fac / xi_b / dist**2)
                     )
-                    for _i, _e_b in enumerate(e_b)
-                ]
+                # _fpred = [
+                #     list(
+                #         np.array(_e_b)
+                #         * self.fluen_fac
+                #         / xi_b
+                #         / dist ** 2
+                #     )
+                #     for _i, _e_b in enumerate(e_b)
+                # ]
                 _fpred_stats = get_param_uncert_part(_fpred, partition=part)
 
                 # the factor of xi_b/xi_p was omitted prior to v2.68.0
-                _alpha_obs = [
-                    list(np.array(_alpha) * self.samples[_i, 4] / self.samples[_i, 5])
-                    for _i, _alpha in enumerate(alpha)
-                ]
+
+                _alpha_obs = []
+                for _i, _alpha in enumerate(alpha):
+                    if "xi_b" in self.tuple_order:
+                        xi_b = self.samples[_i, self.tuple_order.index("xi_b")]
+                    else:
+                        xi_b = self.default_theta["xi_b"]
+                    if "xi_p" in self.tuple_order:
+                        xi_p = self.samples[_i, self.tuple_order.index("xi_p")]
+                    else:
+                        xi_p = self.default_theta["xi_p"]
+
+                    _alpha_obs.append(list(np.array(_alpha) * xi_b / xi_p))
+                # _alpha_obs = [
+                #     list(np.array(_alpha) * xi_b / xi_p)
+                #     for _i, _alpha in enumerate(alpha)
+                # ]
                 _alpha_stats = get_param_uncert_part(_alpha_obs, partition=part)
 
                 # store these parameters and flag it so we don't need to
