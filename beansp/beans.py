@@ -4075,7 +4075,6 @@ persistent anisotropy factor (xi_p), burst anisotropy factor (xi_b)""".format(
                     samples = self.result[burnin:, :, :]
                     print(samples)
                     self.last = samples[-1, :, :]
-                    print(samples.reshape((-1, self.ndim)))
                     self.samples = samples.reshape((-1, self.ndim))
                 self.samples_burnin = burnin
 
