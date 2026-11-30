@@ -1800,7 +1800,7 @@ Initial parameters:
         if type(theta) is not dict:
             theta_dict = tuple_to_dict(theta, self.tuple_order)
         else:
-            theta_dict = bean.default_theta
+            theta_dict = self.default_theta
 
         for key in theta_dict.keys():
             if key in theta:
