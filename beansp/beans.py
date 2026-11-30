@@ -3163,7 +3163,7 @@ Initial parameters:
 
             # Plot the comparisons
             # plt.loglog(N, gw2010, "o-", label="G\&W 2010")
-            plt.loglog(N, new, "o-", label=f"{list(PARAM_LATEX.values())[j]}")
+            plt.loglog(N, new, "o-", label=f"{list(self.tuple_order)[j]}")
             plt.loglog(N, gw2010, "o-", label=None, color="grey")
             ylim = plt.gca().get_ylim()
 
