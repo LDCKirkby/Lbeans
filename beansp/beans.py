@@ -671,24 +671,29 @@ def prior_1820_30(bean, theta_in, latex=False):
     # Currently makes a copy of DEFAULT_THETA then overrides default values with the values from theta_in
     # TODO: Probably a better way to do this
     if type(theta_in) is not dict:
-        theta_dict = tuple_to_dict(theta_in, bean.tuple_order)
+        theta = tuple_to_dict(theta_in, bean.tuple_order)
     else:
-        theta_dict = bean.default_theta
+        theta = theta_in
+    print(theta)
 
-    for key in theta_dict.keys():
-        if key in theta_in:
-            theta_dict[key] = theta_in[key]
-    print(theta_dict)
+    default_theta = bean.default_theta
+    print(default_theta)
+
+    for key in default_theta.keys():
+        if key not in theta.keys():
+            theta[key] = default_theta[key]
+
+    print(theta)
     X, Z, Q_b, dist, xi_b, xi_p, mass, radius, f_t = (
-        theta_dict["X"],
-        theta_dict["Z"],
-        theta_dict["Q_b"],
-        theta_dict["dist"],
-        theta_dict["xi_b"],
-        theta_dict["xi_p"],
-        theta_dict["M_NS"],
-        theta_dict["R_NS"],
-        theta_dict["f_t"],
+        theta["X"],
+        theta["Z"],
+        theta["Q_b"],
+        theta["dist"],
+        theta["xi_b"],
+        theta["xi_p"],
+        theta["M_NS"],
+        theta["R_NS"],
+        theta["f_t"],
     )
 
     # upper bound and lower bounds of each parameter defined here. Bounds were
