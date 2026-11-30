@@ -7,7 +7,7 @@ import time
 import h5py
 
 
-def set_initial_positions(theta, tuple_order, nwalkers, prior, scale=1e-4):
+def set_initial_positions(bean, theta, nwalkers, prior, scale=1e-4):
     """
     Distribute the initial positions for the walkers around the supplied theta value,
     making sure they're consistent with the prior
@@ -23,9 +23,7 @@ def set_initial_positions(theta, tuple_order, nwalkers, prior, scale=1e-4):
     ndim = len(theta)
     pos = np.array([theta + scale * np.random.randn(ndim) for i in range(nwalkers)])
 
-    valid = np.array(
-        [prior(pos[i], order=tuple_order) != -np.inf for i in range(nwalkers)]
-    )
+    valid = np.array([prior(bean, pos[i]) != -np.inf for i in range(nwalkers)])
 
     print(
         "Initial walker positions within {} of supplied parameter vector, checking for consistency with prior...".format(
@@ -39,19 +37,17 @@ def set_initial_positions(theta, tuple_order, nwalkers, prior, scale=1e-4):
             theta + scale * np.random.randn(ndim)
             for i in range(len(np.where(~valid)[0]))
         ]
-        valid = np.array(
-            [prior(pos[i], order=tuple_order) != -np.inf for i in range(nwalkers)]
-        )
+        valid = np.array([prior(bean, pos[i]) != -np.inf for i in range(nwalkers)])
         # print (len(np.where(~valid)[0]))
 
     return list(pos)
 
 
 def runemcee(
+    bean,
     nwalkers,
     nsteps,
     theta,
-    tuple_order,
     lnprob,
     prior,
     x,
@@ -69,6 +65,7 @@ def runemcee(
     Removed the redundant parameter ndim, which can be determined from the
     theta parameter array
 
+    :param bean: Bean object containing all data about current run
     :param nwalkers: number of walkers for the emcee run
     :param nsteps: number of MCMC steps to run
     :param theta: parameter tuple, with *X*, *Z*, *Q_b*, *d*, *xi_b*,
@@ -173,7 +170,7 @@ def runemcee(
         else:
             # set the intial position of the walkers
             # pos = [theta + 1e-4*np.random.randn(ndim) for i in range(nwalkers)]
-            pos = set_initial_positions(theta, tuple_order, nwalkers, prior)
+            pos = set_initial_positions(bean, theta, nwalkers, prior)
 
         print(
             "# ---------------------------------------------------------------------------#"

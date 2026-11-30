@@ -376,13 +376,14 @@ def lnZprior(z):
     )
 
 
-def prior_func(theta_in, order=None, latex=False):
+def prior_func(bean, theta_in, latex=False):
     """
     This function is the default prior and implements a simple box prior
     for all the parameters. Notably the systematic error on the burst
     times is limited to 10, which gives a maximum absolute error on the
     times of 10*BSTART_ERR = 100 min
 
+    :param bean: bean object containing all information about current run
     :param theta_in: parameter vector, with *X*, *Z*, *Q_b*, *d*, *xi_b*,
       *xi_p*, and (optionally) *mass*, *radius* & *f_t*
     :param order: parameter vector that contains the order of theta_in tuple
@@ -406,9 +407,9 @@ def prior_func(theta_in, order=None, latex=False):
         ]
 
     if type(theta_in) is not dict:
-        theta_dict = tuple_to_dict(theta_in, order)
+        theta_dict = tuple_to_dict(theta_in, bean.tuple_order)
     else:
-        theta_dict = DEFAULT_THETA
+        theta_dict = bean.default_theta
 
     for key in theta_dict.keys():
         if key in theta_in:
@@ -445,7 +446,7 @@ def prior_func(theta_in, order=None, latex=False):
         return -np.inf
 
 
-def prior_kepler(theta_in, order=None, latex=False):
+def prior_kepler(bean, theta_in, latex=False):
     """
     This function applies a more restrictive prior suitable for use with
     the corr_kepler correction function, which is only defined over the
@@ -453,6 +454,7 @@ def prior_kepler(theta_in, order=None, latex=False):
 
     Otherwise identical to :func:`beans.prior_func`;
 
+    :param bean: bean object containing all information about current run
     :param theta_in: parameter vector, with *X*, *Z*, *Q_b*, *d*, *xi_b*,
       *xi_p*, and (optionally) *mass*, *radius* & *f_t*
     :param latex: if True, just return the prior limits suitable for inclusion in a LaTeX table
@@ -475,9 +477,9 @@ def prior_kepler(theta_in, order=None, latex=False):
         ]
 
     if type(theta_in) is not dict:
-        theta_dict = tuple_to_dict(theta_in, order)
+        theta_dict = tuple_to_dict(theta_in, bean.tuple_order)
     else:
-        theta_dict = DEFAULT_THETA
+        theta_dict = bean.default_theta
 
     for key in theta_dict.keys():
         if key in theta_in:
@@ -514,12 +516,13 @@ def prior_kepler(theta_in, order=None, latex=False):
         return -np.inf
 
 
-def prior_mr(theta_in, order=None, latex=False):
+def prior_mr(bean, theta_in, latex=False):
     """
     This function implements a simple box prior for all the parameters
     excluding mass and radius, which comes instead from
     :meth:`Beans.mr_prior` as also used for prior_1808.
 
+    :param bean: bean object containing all information about current run
     :param theta_in: parameter vector, with *X*, *Z*, *Q_b*, *d*, *xi_b*,
       *xi_p*, *mass*, *radius*, and (optionally) *f_t*
     :param latex: if True, just return the prior limits suitable for inclusion in a LaTeX table
@@ -542,9 +545,9 @@ def prior_mr(theta_in, order=None, latex=False):
         ]
 
     if type(theta_in) is not dict:
-        theta_dict = tuple_to_dict(theta_in, order)
+        theta_dict = tuple_to_dict(theta_in, bean.tuple_order)
     else:
-        theta_dict = DEFAULT_THETA
+        theta_dict = bean.default_theta
 
     for key in theta_dict.keys():
         if key in theta_in:
@@ -579,7 +582,7 @@ def prior_mr(theta_in, order=None, latex=False):
         return -np.inf
 
 
-def prior_1808(theta_in, order=None, latex=False):
+def prior_1808(bean, theta_in, latex=False):
     """
     This function implements a simple box prior for all the parameters
     excluding mass and radius, which comes instead from
@@ -589,6 +592,7 @@ def prior_1808(theta_in, order=None, latex=False):
     This prior is explicitly intended for use with SAX J1808.4-3658, and
     should only be used with extreme caution in other cases!
 
+    :param bean: bean object containing all information about current run
     :param theta_in: parameter vector, with *X*, *Z*, *Q_b*, *d*, *xi_b*,
       *xi_p*, *mass*, *radius*, and (optionally) *f_t*
     :param latex: if True, just return the prior limits suitable for inclusion in a LaTeX table
@@ -611,9 +615,9 @@ def prior_1808(theta_in, order=None, latex=False):
         ]
 
     if type(theta_in) is not dict:
-        theta_dict = tuple_to_dict(theta_in, order)
+        theta_dict = tuple_to_dict(theta_in, bean.tuple_order)
     else:
-        theta_dict = DEFAULT_THETA
+        theta_dict = bean.default_theta
 
     for key in theta_dict.keys():
         if key in theta_in:
@@ -648,15 +652,16 @@ def prior_1808(theta_in, order=None, latex=False):
         return -np.inf
 
 
-def prior_1820_30(theta_in, order=None, latex=False):
+def prior_1820_30(bean, theta_in, latex=False):
     """
     This function implements a simple box prior for all the parameters
 
     This prior is explicitly intended for use with 4U 1820-30
 
+    :param bean: bean object containing all information about current run
     :param theta_in: parameter vector, with *X*, *Z*, *Q_b*, *d*, *xi_b*,
       *xi_p*, and (optionally) *mass*, *radius*, and *f_t*
-    :param order: order of parameters within theta. Only passed if theta is a tuple
+
     :param latex: if True, just return the prior limits suitable for inclusion in a LaTeX table
 
     :return: prior probability
@@ -666,9 +671,9 @@ def prior_1820_30(theta_in, order=None, latex=False):
     # Currently makes a copy of DEFAULT_THETA then overrides default values with the values from theta_in
     # TODO: Probably a better way to do this
     if type(theta_in) is not dict:
-        theta_dict = tuple_to_dict(theta_in, order)
+        theta_dict = tuple_to_dict(theta_in, bean.tuple_order)
     else:
-        theta_dict = DEFAULT_THETA
+        theta_dict = bean.default_theta
 
     for key in theta_dict.keys():
         if key in theta_in:
@@ -757,13 +762,14 @@ def dict_to_tuple(theta_dict, tuple_order):
     return theta_tuple
 
 
-def prior_grid(theta_in, order=None, latex=False):
+def prior_grid(bean, theta_in, latex=False):
     """
     This function is to accompany grid_interp and implements a simple
     box prior for all the parameters, respecting the grid range
 
     Otherwise identical to :func:`beans.prior_func`;
 
+    :param bean: bean object containing all information about current run
     :param theta_in: parameter vector, with *X*, *Z*, *Q_b*, *d*, *xi_b*,
       *xi_p*, and (optionally) *mass*, *radius* & *f_t*
     :param latex: if True, just return the prior limits suitable for inclusion in a LaTeX table
@@ -789,7 +795,7 @@ def prior_grid(theta_in, order=None, latex=False):
     G = const.G.to("cm3 g-1 s-2")
     if type(theta_in) is not dict:
         theta_tuple = theta_in
-        theta_in = tuple_to_dict(theta_tuple, order)
+        theta_in = tuple_to_dict(theta_tuple, bean.tuple_order)
 
     R = theta_in["R_NS"] * 1e5 * u.cm  # cgs
     M = theta_in["M_NS"] * const.M_sun.to("g")  # cgs
@@ -813,13 +819,14 @@ def prior_grid(theta_in, order=None, latex=False):
         return -np.inf
 
 
-def lnlike_nosys(self, theta_in, x, y, yerr, components=False):
+def lnlike_nosys(bean, theta_in, x, y, yerr, components=False):
     """
     Calculate the "model" likelihood for the current walker position
     Calls runmodel which actually runs the model, either generating a
     burst train, or a set of runs for "ensemble" mode. Then extracts the
     relevant model outputs and calculates the likelihood.
 
+    :param bean: bean object containing all information about current run
     :param theta_in: parameter vector, with *X*, *Z*, *Q_b*, *d*, *xi_b*,
       *xi_p*, *mass* & *radius*,
     :param x: the "independent" variable, passed to lnlike
@@ -832,15 +839,15 @@ def lnlike_nosys(self, theta_in, x, y, yerr, components=False):
     # define theta_in = model parameters, which we define priors for
     if type(theta_in) is not dict:
         theta_tuple = theta_in
-        theta_in = tuple_to_dict(theta_tuple, self.tuple_order)
+        theta_in = tuple_to_dict(theta_tuple, bean.tuple_order)
 
     # call model (function runmodel, in run_model.py) to generate the burst
     # train, or the set of bursts (for "ensemble" mode. In earlier versions
     # the corresponding IDL function was defined as
     # modeldata(base, z, x, r1, r2 ,r3)
 
-    assert np.allclose(y, self.y)
-    model, valid, model2 = runmodel(theta_in, self, debug=False)
+    assert np.allclose(y, bean.y)
+    model, valid, model2 = runmodel(theta_in, bean, debug=False)
     if not valid:
         return -np.inf, model
 
@@ -851,15 +858,15 @@ def lnlike_nosys(self, theta_in, x, y, yerr, components=False):
     # cpts = (self.y - (model)) ** 2 * inv_sigma2 - (np.log(inv_sigma2))
     # cpts = (self.y - model[:self.ly]) ** 2 * self.inv_sigma2 - self.log_inv_sigma2
     cpts = (
-        -0.5 * (self.y - model[: self.ly]) ** 2 * self.inv_sigma2 + self.log_2pi_sigma2
+        -0.5 * (bean.y - model[: bean.ly]) ** 2 * bean.inv_sigma2 + bean.log_2pi_sigma2
     )
 
     # if the peak fluxes are defined, add the components for the
     # likelihood here. First the lower limits for the non-PRE bursts:
 
-    for _i in self.non_pre:
+    for _i in bean.non_pre:
         _log_arg = 0.5 - 0.5 * erf(
-            (self.bpflux[_i] - model2["F_Edd"][0]) / model2["F_Edd"][1]
+            (bean.bpflux[_i] - model2["F_Edd"][0]) / model2["F_Edd"][1]
         )
         if _log_arg == 0.0:
             return -np.inf, model
@@ -867,12 +874,12 @@ def lnlike_nosys(self, theta_in, x, y, yerr, components=False):
 
     # and then for the PRE bursts
 
-    for _i in self.pre:
+    for _i in bean.pre:
         cpts = np.append(
             cpts,
             -0.5
             * (
-                ((self.bpflux[_i] - model2["F_Edd"][0]) / model2["F_Edd"][1]) ** 2
+                ((bean.bpflux[_i] - model2["F_Edd"][0]) / model2["F_Edd"][1]) ** 2
                 + np.log(2.0 * np.pi * model2["F_Edd"][1] ** 2)
             ),
         )
@@ -895,6 +902,7 @@ def lnlike_sys(bean, theta_in, x, y, yerr, components=False):
     factor for the burst times. If you want to run with that
     you need to swap this function out for :meth:`Beans.lnlike` in :meth:`Beans.lnprob`
 
+    :param bean: bean object containing all information about current run
     :param theta_in: parameter vector, with *X*, *Z*, *Q_b*, *d*, *xi_b*,
       *xi_p*, and (optionally) *mass*, *radius* & *f_t*
     :param x: the "independent" variable, passed to lnlike
@@ -1680,7 +1688,7 @@ class Beans:
 
         print("Theta before prior validity check\n")
         print(self.theta)
-        if self.lnprior(self.theta) == -np.inf:
+        if self.lnprior(self, self.theta) == -np.inf:
             logger.error("supplied parameter vector is excluded by the prior")
             return
 
@@ -1792,7 +1800,7 @@ Initial parameters:
         if type(theta) is not dict:
             theta_dict = tuple_to_dict(theta, self.tuple_order)
         else:
-            theta_dict = DEFAULT_THETA
+            theta_dict = bean.default_theta
 
         for key in theta_dict.keys():
             if key in theta:
@@ -2115,7 +2123,7 @@ Initial parameters:
             theta_tuple = theta_in
             theta_in = tuple_to_dict(theta_tuple, self.tuple_order)
 
-        lp = self.lnprior(theta_in)
+        lp = self.lnprior(self, theta_in)
         # Check if the parameters are consistent with the prior, and skip
         # the model run it if not
         if not np.isfinite(lp):
@@ -2900,7 +2908,7 @@ Initial parameters:
         logger.info("testing the prior and likelihood functions..")
         print("lnlike:", self.lnlike(self, self.theta, None, self.y, self.yerr))
         if self.sampler == "emcee":
-            print("lnprior:", self.lnprior(self.theta))
+            print("lnprior:", self.lnprior(self, self.theta))
             print("lnprob:", self.lnprob(self.theta, None, self.y, self.yerr))
         print(
             "# ---------------------------------------------------------------------------#"
@@ -2991,10 +2999,10 @@ Initial parameters:
             # runemcee takes theta as a tuple, & is easiest to pass it as a tuple instead of converting it in the function
             theta_tuple = dict_to_tuple(self.theta, self.tuple_order)
             result = runemcee(
+                self,
                 self.nwalkers,
                 self.nsteps,
                 theta_tuple,
-                self.tuple_order,
                 self.lnprob,
                 self.lnprior,
                 None,
@@ -3516,7 +3524,7 @@ Initial parameters:
 
         # get prior information, if available
         try:
-            priors = self.lnprior(None, latex=True)
+            priors = self.lnprior(self, None, latex=True)
         except:
             logger.warning("can't get prior string from {}".format(self.lnprior))
             priors = [""] * len(self.cc_parameters)
@@ -4228,7 +4236,7 @@ persistent anisotropy factor (xi_p), burst anisotropy factor (xi_b)""".format(
                         logger.warning("missing likelihood compoonents in breakdown")
                         return
 
-                pprior = self.lnprior(self.last[_i, :])
+                pprior = self.lnprior(self, self.last[_i, :])
                 probs.loc[_i] = [ptot, pprior, p_time, p_fluen, p_alpha, p_pflux]
 
             self.probs = probs
