@@ -673,7 +673,7 @@ def prior_1820_30(bean, theta_in, latex=False):
     if type(theta_in) is not dict:
         theta = tuple_to_dict(theta_in, bean.tuple_order)
     else:
-        theta = theta_in
+        theta = dict(theta_in)
     print(theta)
 
     default_theta = bean.default_theta
