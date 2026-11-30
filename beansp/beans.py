@@ -4073,7 +4073,6 @@ persistent anisotropy factor (xi_p), burst anisotropy factor (xi_b)""".format(
                 # samples = self.reader.get_chain(flat=True, discard=burnin)
                 if self.result is not None:
                     samples = self.result[burnin:, :, :]
-                    print(samples)
                     self.last = samples[-1, :, :]
                     self.samples = samples.reshape((-1, self.ndim))
                 self.samples_burnin = burnin
@@ -4089,16 +4088,40 @@ persistent anisotropy factor (xi_p), burst anisotropy factor (xi_b)""".format(
 
                 # we also need to add any additional parameters
                 # this estimate of cos i comes from inverting eq. 5 of Fujimoto et al. (1988)
+                # Requires xi_b and xi_p
 
-                cosi = 0.5 / (2 * (self.samples[:, 5] / self.samples[:, 4]) - 1)
+                if "xi_b" in self.tuple_order & "xi_p" in self.tuple_order:
+                    xi_b_index = self.tuple_order.index("xi_b")
+                    xi_p_index = self.tuple_order.index("xi_p")
+                    cosi = 0.5 / (2 * (self.samples[:,xi_p_index] / self.samples[:,xi_b_index]) - 1)
+                elif "xi_b" not in self.tuple_order & "xi_p" in self.tuple_order:
+                    xi_b = self.default_theta["xi_b"]
+                    xi_p_index = self.tuple_order("xi_p"])
+                    cosi = 0.5 / (2 * (self.samples[:,xi_p_index] / xi_b) - 1)
+                elif "xi_b" in self.tuple_order & "xi_p" not in self.tuple_order:
+                    xi_b_index = self.tuple_order/index("xi_b")
+                    xi_p = self.default_theta["xi_p"]
+                    cosi = 0.5 / (2 * (xi_p / self.samples[:,xi_b_index]) - 1)
+                else:
+                    xi_b = self.default_theta["xi_b"]
+                    xi_p = self.default_theta["xi_p"]
+                    cosi = 0.5 / (2 * (xi_p / xi_b) - 1)
+
+                #cosi = 0.5 / (2 * (self.samples[:, ] / self.samples[:, 4]) - 1)
                 _samples = np.column_stack((self.samples, cosi))
                 self.cc_parameters += ["cosi"]
 
-                if self.ndim >= 7:
-                    mass = self.samples[:, 6]
+                if "M_NS" in self.tuple_order:
+                    mass = self.samples[:, self.tuple_order.index("M_NS")]
+                else:
+                    mass = self.default_theta["M_NS"]
+                # if self.ndim >= 7:
+                #     mass = self.samples[:, 6]
                     # masspred = get_param_uncert(mass)
-                if self.ndim >= 8:
-                    radius = self.samples[:, 7]
+                if "R_NS" in self.tuple_order:
+                    radius = self.samples[:, self.tuple_order.index("R_NS")]
+                # if self.ndim >= 8:
+                #     radius = self.samples[:, 7]
                     # radiuspred = get_param_uncert(radius)
 
                     # calculate redshift and gravity from mass and radius:
