@@ -4090,19 +4090,19 @@ persistent anisotropy factor (xi_p), burst anisotropy factor (xi_b)""".format(
                 # this estimate of cos i comes from inverting eq. 5 of Fujimoto et al. (1988)
                 # Requires xi_b and xi_p
 
-                if "xi_b" in self.tuple_order & "xi_p" in self.tuple_order:
+                if ("xi_b" in self.tuple_order) & ("xi_p" in self.tuple_order):
                     xi_b_index = self.tuple_order.index("xi_b")
                     xi_p_index = self.tuple_order.index("xi_p")
                     cosi = 0.5 / (
                         2 * (self.samples[:, xi_p_index] / self.samples[:, xi_b_index])
                         - 1
                     )
-                elif "xi_b" not in self.tuple_order & "xi_p" in self.tuple_order:
+                elif ("xi_b" not in self.tuple_order) & ("xi_p" in self.tuple_order):
                     xi_b = self.default_theta["xi_b"]
-                    xi_p_index = self.tuple_order("xi_p")
+                    xi_p_index = self.tuple_order.index("xi_p")
                     cosi = 0.5 / (2 * (self.samples[:, xi_p_index] / xi_b) - 1)
-                elif "xi_b" in self.tuple_order & "xi_p" not in self.tuple_order:
-                    xi_b_index = self.tuple_order / index("xi_b")
+                elif ("xi_b" in self.tuple_order) & ("xi_p" not in self.tuple_order):
+                    xi_b_index = self.tuple_order.index("xi_b")
                     xi_p = self.default_theta["xi_p"]
                     cosi = 0.5 / (2 * (xi_p / self.samples[:, xi_b_index]) - 1)
                 else:
