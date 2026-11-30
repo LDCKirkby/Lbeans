@@ -4084,7 +4084,8 @@ persistent anisotropy factor (xi_p), burst anisotropy factor (xi_b)""".format(
                 # now we just keep the plot labels as cc_parameters, and refer back to
                 # PARAM_LATEX
 
-                self.cc_parameters = list(PARAM_LATEX.keys())[: self.ndim]
+                # self.cc_parameters = list(PARAM_LATEX.keys())[: self.ndim]
+                self.cc_parameters = self.tuple_order
 
                 # we also need to add any additional parameters
                 # this estimate of cos i comes from inverting eq. 5 of Fujimoto et al. (1988)
