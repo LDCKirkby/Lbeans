@@ -670,20 +670,16 @@ def prior_1820_30(bean, theta_in, latex=False):
     # Need to rename incase self.theta is passed to prior to keep input theta static
     # Currently makes a copy of DEFAULT_THETA then overrides default values with the values from theta_in
     # TODO: Probably a better way to do this
+    default_theta = bean.default_theta
     if type(theta_in) is not dict:
         theta = tuple_to_dict(theta_in, bean.tuple_order)
     else:
         theta = dict(theta_in)
-    print(theta)
-
-    default_theta = bean.default_theta
-    print(default_theta)
 
     for key in default_theta.keys():
         if key not in theta.keys():
             theta[key] = default_theta[key]
 
-    print(theta)
     X, Z, Q_b, dist, xi_b, xi_p, mass, radius, f_t = (
         theta["X"],
         theta["Z"],
