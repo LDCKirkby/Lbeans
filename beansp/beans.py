@@ -1469,6 +1469,10 @@ class Beans:
                 if key in fixed:
                     DEFAULT_THETA[key] = fixed[key]
                     logger.info("Fixing {} value for MCMC.".format(key))
+                else:
+                    logger.info(
+                        "No value provided for {}. Using default value.".format(key)
+                    )
         elif type(theta) is tuple:
             match len(theta):
                 case 6:
@@ -1489,7 +1493,6 @@ class Beans:
                 "Invalid theta value supplied. Please check input is of type dict or tuple."
             )
             return
-        print(theta)
         self.theta = theta
         self.tuple_order = tuple_order
         self.default_theta = DEFAULT_THETA
@@ -1703,14 +1706,10 @@ class Beans:
             logger.error("need to include fluences as well as alphas")
             return
 
-        print("Theta before prior validity check\n")
-        print(self.theta)
         if self.lnprior(self, self.theta) == -np.inf:
             logger.error("supplied parameter vector is excluded by the prior")
             return
 
-        print("Theta after prior validity check\n")
-        print(self.theta)
         print(
             "# ---------------------------------------------------------------------------#"
         )
