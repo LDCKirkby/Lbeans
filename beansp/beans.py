@@ -406,25 +406,26 @@ def prior_func(bean, theta_in, latex=False):
             "$U[1,10]$",
         ]
 
+    default_theta = bean.default_theta
     if type(theta_in) is not dict:
-        theta_dict = tuple_to_dict(theta_in, bean.tuple_order)
+        theta = tuple_to_dict(theta_in, bean.tuple_order)
     else:
-        theta_dict = bean.default_theta
+        theta = dict(theta_in)
 
-    for key in theta_dict.keys():
-        if key in theta_in:
-            theta_dict[key] = theta_in[key]
+    for key in default_theta.keys():
+        if key not in theta.keys():
+            theta[key] = default_theta[key]
 
     X, Z, Q_b, dist, xi_b, xi_p, mass, radius, f_t = (
-        theta_dict["X"],
-        theta_dict["Z"],
-        theta_dict["Q_b"],
-        theta_dict["dist"],
-        theta_dict["xi_b"],
-        theta_dict["xi_p"],
-        theta_dict["M_NS"],
-        theta_dict["R_NS"],
-        theta_dict["f_t"],
+        theta["X"],
+        theta["Z"],
+        theta["Q_b"],
+        theta["dist"],
+        theta["xi_b"],
+        theta["xi_p"],
+        theta["M_NS"],
+        theta["R_NS"],
+        theta["f_t"],
     )
 
     # upper bound and lower bounds of each parameter defined here. Bounds were
@@ -476,25 +477,26 @@ def prior_kepler(bean, theta_in, latex=False):
             "$U[1,10]$",
         ]
 
+    default_theta = bean.default_theta
     if type(theta_in) is not dict:
-        theta_dict = tuple_to_dict(theta_in, bean.tuple_order)
+        theta = tuple_to_dict(theta_in, bean.tuple_order)
     else:
-        theta_dict = bean.default_theta
+        theta = dict(theta_in)
 
-    for key in theta_dict.keys():
-        if key in theta_in:
-            theta_dict[key] = theta_in[key]
+    for key in default_theta.keys():
+        if key not in theta.keys():
+            theta[key] = default_theta[key]
 
     X, Z, Q_b, dist, xi_b, xi_p, mass, radius, f_t = (
-        theta_dict["X"],
-        theta_dict["Z"],
-        theta_dict["Q_b"],
-        theta_dict["dist"],
-        theta_dict["xi_b"],
-        theta_dict["xi_p"],
-        theta_dict["M_NS"],
-        theta_dict["R_NS"],
-        theta_dict["f_t"],
+        theta["X"],
+        theta["Z"],
+        theta["Q_b"],
+        theta["dist"],
+        theta["xi_b"],
+        theta["xi_p"],
+        theta["M_NS"],
+        theta["R_NS"],
+        theta["f_t"],
     )
 
     # upper bound and lower bounds of each parameter defined here. Bounds were
@@ -544,25 +546,26 @@ def prior_mr(bean, theta_in, latex=False):
             "$U[1,10]$",
         ]
 
+    default_theta = bean.default_theta
     if type(theta_in) is not dict:
-        theta_dict = tuple_to_dict(theta_in, bean.tuple_order)
+        theta = tuple_to_dict(theta_in, bean.tuple_order)
     else:
-        theta_dict = bean.default_theta
+        theta = dict(theta_in)
 
-    for key in theta_dict.keys():
-        if key in theta_in:
-            theta_dict[key] = theta_in[key]
+    for key in default_theta.keys():
+        if key not in theta.keys():
+            theta[key] = default_theta[key]
 
     X, Z, Q_b, dist, xi_b, xi_p, mass, radius, f_t = (
-        theta_dict["X"],
-        theta_dict["Z"],
-        theta_dict["Q_b"],
-        theta_dict["dist"],
-        theta_dict["xi_b"],
-        theta_dict["xi_p"],
-        theta_dict["M_NS"],
-        theta_dict["R_NS"],
-        theta_dict["f_t"],
+        theta["X"],
+        theta["Z"],
+        theta["Q_b"],
+        theta["dist"],
+        theta["xi_b"],
+        theta["xi_p"],
+        theta["M_NS"],
+        theta["R_NS"],
+        theta["f_t"],
     )
 
     # upper bound and lower bounds of each parameter defined here. Bounds were
@@ -614,25 +617,26 @@ def prior_1808(bean, theta_in, latex=False):
             "$U[1,10]$",
         ]
 
+    default_theta = bean.default_theta
     if type(theta_in) is not dict:
-        theta_dict = tuple_to_dict(theta_in, bean.tuple_order)
+        theta = tuple_to_dict(theta_in, bean.tuple_order)
     else:
-        theta_dict = bean.default_theta
+        theta = dict(theta_in)
 
-    for key in theta_dict.keys():
-        if key in theta_in:
-            theta_dict[key] = theta_in[key]
+    for key in default_theta.keys():
+        if key not in theta.keys():
+            theta[key] = default_theta[key]
 
     X, Z, Q_b, dist, xi_b, xi_p, mass, radius, f_t = (
-        theta_dict["X"],
-        theta_dict["Z"],
-        theta_dict["Q_b"],
-        theta_dict["dist"],
-        theta_dict["xi_b"],
-        theta_dict["xi_p"],
-        theta_dict["M_NS"],
-        theta_dict["R_NS"],
-        theta_dict["f_t"],
+        theta["X"],
+        theta["Z"],
+        theta["Q_b"],
+        theta["dist"],
+        theta["xi_b"],
+        theta["xi_p"],
+        theta["M_NS"],
+        theta["R_NS"],
+        theta["f_t"],
     )
 
     # upper bound and lower bounds of each parameter defined here. Bounds were
@@ -668,8 +672,6 @@ def prior_1820_30(bean, theta_in, latex=False):
     """
 
     # Need to rename incase self.theta is passed to prior to keep input theta static
-    # Currently makes a copy of DEFAULT_THETA then overrides default values with the values from theta_in
-    # TODO: Probably a better way to do this
     default_theta = bean.default_theta
     if type(theta_in) is not dict:
         theta = tuple_to_dict(theta_in, bean.tuple_order)
@@ -794,25 +796,32 @@ def prior_grid(bean, theta_in, latex=False):
 
     c = const.c.to("cm s-1")
     G = const.G.to("cm3 g-1 s-2")
-    if type(theta_in) is not dict:
-        theta_tuple = theta_in
-        theta_in = tuple_to_dict(theta_tuple, bean.tuple_order)
 
-    R = theta_in["R_NS"] * 1e5 * u.cm  # cgs
-    M = theta_in["M_NS"] * const.M_sun.to("g")  # cgs
+    default_theta = bean.default_theta
+    if type(theta_in) is not dict:
+        theta = tuple_to_dict(theta_in, bean.tuple_order)
+    else:
+        theta = dict(theta_in)
+
+    for key in default_theta.keys():
+        if key not in theta.keys():
+            theta[key] = default_theta[key]
+
+    R = theta["R_NS"] * 1e5 * u.cm  # cgs
+    M = theta["M_NS"] * const.M_sun.to("g")  # cgs
     redshift = np.power((1 - (2 * G * M / (R * c**2))), -0.5).value
     gravity = (M * redshift * G / R**2 / (u.cm / u.s**2)).value / 1e14  # cgs
 
     # upper bound and lower bounds of each parameter defined here. Bounds are
     # determined by the limits of the grid
     if (
-        (0.64 <= theta_in["X"] <= 0.76)
-        and (0.0025 <= theta_in["Z"] <= 0.03)
-        and (0.0 <= theta_in["Q_b"] <= 0.6)
-        and (1 < theta_in["dist"] < 20)
-        and (0.01 < theta_in["xi_b"] < 2)
-        and (0.01 < theta_in["xi_p"] < 10)
-        and (1 <= theta_in["f_t"] < 10)
+        (0.64 <= theta["X"] <= 0.76)
+        and (0.0025 <= theta["Z"] <= 0.03)
+        and (0.0 <= theta["Q_b"] <= 0.6)
+        and (1 < theta["dist"] < 20)
+        and (0.01 < theta["xi_b"] < 2)
+        and (0.01 < theta["xi_p"] < 10)
+        and (1 <= theta["f_t"] < 10)
         and (1.86 < gravity < 3.45)
     ):
         return 0.0
@@ -1278,6 +1287,7 @@ class Beans:
         smooth=0.02,
         model=settle,
         theta=None,
+        fixed=None,
         sampler="emcee",
         fluen=True,
         alpha=False,
@@ -1317,8 +1327,8 @@ class Beans:
         :param smooth: smoothing factor for spline interpolation
         :param model: burst model to use, one of settle or grid_interp
         :param theta: dictionary containing initial centroid values for walker model parameters, with
-          *X*, *Z*, *Q_b*, *d*, *xi_b*, *xi_p*, and (optionally) *mass*,
-          *radius*, & *f_t*
+          *X*, *Z*, *Q_b*, *d*, *xi_b*, *xi_p*, *mass*, *radius*, & *f_t*
+        :param fixed: dictionary containing fixed values for walker model parameters
         :param fluen: set to True (default) to include the fluences in the
           data for comparison, or False to omit
         :param alpha: set to True to include the alphas in the
@@ -1445,7 +1455,7 @@ class Beans:
         if theta is None:
             theta = DEFAULT_THETA
             tuple_order = DEFAULT_TUPLE_ORDER
-        elif type(theta) is dict:
+        elif (type(theta) is dict) & (fixed is None):
             tuple_order = tuple(theta.keys())
             for key in DEFAULT_THETA:
                 if key not in theta:
@@ -1453,6 +1463,12 @@ class Beans:
                     logger.info(
                         "No value provided for {}. Using default value.".format(key)
                     )
+        elif (type(theta) is dict) & (type(fixed) is dict):
+            tuple_order = tuple(theta.keys())
+            for key in DEFAULT_THETA:
+                if key in fixed:
+                    DEFAULT_THETA[key] = fixed[key]
+                    logger.info("Fixing {} value for MCMC.".format(key))
         elif type(theta) is tuple:
             match len(theta):
                 case 6:
