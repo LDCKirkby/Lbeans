@@ -1469,7 +1469,7 @@ class Beans:
                 if key in fixed:
                     DEFAULT_THETA[key] = fixed[key]
                     logger.info("Fixing {} value for MCMC.".format(key))
-                else:
+                elif key not in theta:
                     logger.info(
                         "No value provided for {}. Using default value.".format(key)
                     )
