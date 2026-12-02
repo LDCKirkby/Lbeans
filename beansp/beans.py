@@ -1996,7 +1996,7 @@ Initial parameters:
                 if option == "theta":
                     setattr(self, option, ast.literal_eval(config.get(section, option)))
                 elif option == "fixed":
-                    setattr(self, optiom, ast.literal_eval(config.get(section, option)))
+                    setattr(self, option, ast.literal_eval(config.get(section, option)))
                 elif option in float_params:
                     setattr(self, option, config.getfloat(section, option))
                 elif option == "tuple_order":
