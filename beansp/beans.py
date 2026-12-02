@@ -661,21 +661,23 @@ def prior_1820_30(bean, theta_in, latex=False):
     This prior is explicitly intended for use with 4U 1820-30
 
     :param bean: bean object containing all information about current run
-    :param theta_in: parameter vector, with *X*, *Z*, *Q_b*, *d*, *xi_b*,
-      *xi_p*, and (optionally) *mass*, *radius*, and *f_t*
-
+    :param theta_in: Dictionary or tuple containing simulation parameters, with *X*, *Z*, *Q_b*, *d*, *xi_b*,
+      *xi_p*, *mass*, *radius*, and *f_t*
     :param latex: if True, just return the prior limits suitable for inclusion in a LaTeX table
 
     :return: prior probability
     """
 
-    # Need to rename incase self.theta is passed to prior to keep input theta static
     default_theta = bean.default_theta
+
+    # Theta_in is passed as tuple from emcee, so need to convert to dictionary
     if type(theta_in) is not dict:
         theta = tuple_to_dict(theta_in, bean.tuple_order)
+    # Need to call dict() so that self.theta isnt modified if passed as theta_in
     else:
         theta = dict(theta_in)
 
+    # Replace missing theta values with default values from bean.default_theta
     for key in default_theta.keys():
         if key not in theta.keys():
             theta[key] = default_theta[key]
@@ -755,6 +757,7 @@ def tuple_to_dict(theta_tuple, tuple_order):
 
 def dict_to_tuple(theta_dict, tuple_order):
     # Converts dictionary to a tuple in a set order
+    # Need to know the order of the tuple so values can be mapped correctly
     theta_list = []
 
     for param in tuple_order:
@@ -1326,7 +1329,7 @@ class Beans:
         :param model: burst model to use, one of settle or grid_interp
         :param theta: dictionary containing initial centroid values for walker model parameters, with
           *X*, *Z*, *Q_b*, *d*, *xi_b*, *xi_p*, *mass*, *radius*, & *f_t*
-        :param fixed: dictionary containing fixed values for walker model parameters
+        :param fixed: dictionary containing fixed values for walker model parameters, accepts the same keys as theta
         :param fluen: set to True (default) to include the fluences in the
           data for comparison, or False to omit
         :param alpha: set to True to include the alphas in the
@@ -1450,17 +1453,20 @@ class Beans:
         # Not a good idea to have a mutable type have a default value
         # Therefore need to check which values have been input, and use default for the missing required parameters
 
+        # If no theta provided, use default theta
         if theta is None:
             theta = DEFAULT_THETA
             tuple_order = DEFAULT_TUPLE_ORDER
+
+        # If theta provided but no fixed, use default theta for missing keys
         elif (type(theta) is dict) & (fixed is None):
             tuple_order = tuple(theta.keys())
             for key in DEFAULT_THETA:
                 if key not in theta:
-                    # theta[key] = DEFAULT_THETA[key]
                     logger.info(
                         "No value provided for {}. Using default value.".format(key)
                     )
+        # If theta and fixed provided, use fixed for keys in fixed, and default for missing keys in theta
         elif (type(theta) is dict) & (type(fixed) is dict):
             tuple_order = tuple(theta.keys())
             for key in DEFAULT_THETA:
@@ -1471,6 +1477,8 @@ class Beans:
                     logger.info(
                         "No value provided for {}. Using default value.".format(key)
                     )
+        # If theta is tuple, convert to dict using default tuple order
+        # Important for backwards compatibility with older versions of beans
         elif type(theta) is tuple:
             match len(theta):
                 case 6:
@@ -1491,6 +1499,7 @@ class Beans:
                 "Invalid theta value supplied. Please check input is of type dict or tuple."
             )
             return
+
         self.theta = theta
         self.fixed = fixed
         self.tuple_order = tuple_order
@@ -1983,7 +1992,6 @@ Initial parameters:
         config.read(file)
 
         # Loop over sections, attributes
-
         for section in config.sections():
             # print("Section: %s" % section)
             if section == "emcee":
