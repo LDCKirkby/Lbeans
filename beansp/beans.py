@@ -95,8 +95,6 @@ MIN_SAMPLES_PLOT = 1000  # don't show posteriors or predictions if you have fewe
 # Some constants & standard units
 
 BSTART_ERR = 10 * u.min  # Default uncertainty for burst start times
-M_NS = 1.4  # canonical NS mass [M_sun]
-R_NS = 11.2  # canonical NS mass [km]
 FLUX_U, FLUX_U_LATEX = (
     1e-9 * u.erg / u.cm**2 / u.s,
     r"$10^{-9}\,{\rm erg\,cm^{-2}\,s^{-1}}$",
@@ -1494,6 +1492,7 @@ class Beans:
             )
             return
         self.theta = theta
+        self.fixed = fixed
         self.tuple_order = tuple_order
         self.default_theta = DEFAULT_THETA
 
@@ -1597,8 +1596,8 @@ class Beans:
         self.train = self.obsname is not None
 
         self.bstart_err = BSTART_ERR.to("d").value
-        self.M_NS = M_NS
-        self.R_NS = R_NS
+        self.M_NS = DEFAULT_THETA["M_NS"]
+        self.R_NS = DEFAULT_THETA["R_NS"]
 
         self.matches = None
 
@@ -1933,6 +1932,7 @@ Initial parameters:
             # Config.add_section("emcee")
             Config.add_section("sampler")
             Config.set("sampler", "theta", str(self.theta))
+            Config.set("sampler", "fixed", str(self.fixed))
             Config.set("sampler", "tuple_order", str(self.tuple_order))
             Config.set("sampler", "numburstssim", str(self.numburstssim))
             Config.set("sampler", "prior", str(self.lnprior))
@@ -1995,6 +1995,8 @@ Initial parameters:
                 #     % (option, config.get(section, option), str(type(option))))
                 if option == "theta":
                     setattr(self, option, ast.literal_eval(config.get(section, option)))
+                elif option == "fixed":
+                    setattr(self, optiom, ast.literal_eval(config.get(section, option)))
                 elif option in float_params:
                     setattr(self, option, config.getfloat(section, option))
                 elif option == "tuple_order":
@@ -2190,9 +2192,28 @@ Initial parameters:
         ls = "-"
         if self.interp == "spline":
             ls = ""
+        # Need to rename incase self.theta is passed to prior to keep input theta static
+        default_theta = bean.default_theta
+        if type(self.theta) is not dict:
+            theta = tuple_to_dict(self.theta, bean.tuple_order)
+        else:
+            theta = dict(self.theta)
 
-        X, Z, Q_b, dist, xi_b, xi_p, *extra = self.theta
-        mass, radius, f_t = extra + [self.M_NS, self.R_NS, 1.0][len(extra) :]
+        for key in default_theta.keys():
+            if key not in theta.keys():
+                theta[key] = default_theta[key]
+
+        X, Z, Q_b, dist, xi_b, xi_p, mass, radius, f_t = (
+            theta["X"],
+            theta["Z"],
+            theta["Q_b"],
+            theta["dist"],
+            theta["xi_b"],
+            theta["xi_p"],
+            theta["M_NS"],
+            theta["R_NS"],
+            theta["f_t"],
+        )
 
         itoff = 1  # time offset for models produced with generate_burst_train
         if (model is None) & show_model:
