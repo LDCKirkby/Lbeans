@@ -106,8 +106,8 @@ DEFAULT_THETA = {
     "dist": 3.2,
     "xi_b": 1.0,
     "xi_p": 1.6,
-    "M_NS": 1.5,
-    "R_NS": 11.8,
+    "M_NS": 1.4,
+    "R_NS": 11.2,
     "f_t": 1.0,
 }
 DEFAULT_TUPLE_ORDER = ("X", "Z", "Q_b", "dist", "xi_b", "xi_p", "M_NS", "R_NS", "f_t")
@@ -2201,9 +2201,9 @@ Initial parameters:
         if self.interp == "spline":
             ls = ""
         # Need to rename incase self.theta is passed to prior to keep input theta static
-        default_theta = bean.default_theta
+        default_theta = self.default_theta
         if type(self.theta) is not dict:
-            theta = tuple_to_dict(self.theta, bean.tuple_order)
+            theta = tuple_to_dict(self.theta, self.tuple_order)
         else:
             theta = dict(self.theta)
 
@@ -3040,8 +3040,6 @@ Initial parameters:
             #   https://github.com/dfm/emcee
             # run the chains and save the output as a h5 file
             # TODO: to simplify the subsequent analysis I think this object should be added to the Beans object
-            # TODO: Check the input for theta dictionary changes
-            # runemcee takes theta as a tuple, & is easiest to pass it as a tuple instead of converting it in the function
             theta_tuple = dict_to_tuple(self.theta, self.tuple_order)
             result = runemcee(
                 self,

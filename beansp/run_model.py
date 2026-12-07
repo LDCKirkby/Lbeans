@@ -165,11 +165,20 @@ def runmodel(theta_in, bean, match=True, debug=False):
 
     if debug:
         print("Calling runmodel")
-    theta_dict = bean.default_theta
+    theta_default = dict(bean.default_theta)
+    theta_dict = {}
 
-    for key in theta_dict.keys():
-        if key in theta_in:
-            theta_dict[key] = theta_in[key]
+    if type(theta_in) is not dict:
+        print(bean.tuple_order)
+        print(theta_in)
+        i = 0
+        for param in bean.tuple_order:
+            theta_dict[param] = theta_in[i]
+            i += 1
+
+    for key in theta_default:
+        if key not in theta_dict:
+            theta_dict[key] = theta_default[key]
 
     X, Z, Q_b, dist, xi_b, xi_p, mass, radius = (
         theta_dict["X"],
