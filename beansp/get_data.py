@@ -251,7 +251,7 @@ Observation data read from {}:
         # If bolometric correction value bc is a list, then bc values are to be mapped onto the bursts
         # If len(bc) = number of bursts, then each burst has its own bc value
         # Otherwise the bc values are mapped onto the bursts in order
-        if type(bean.bc) is list or tuple:
+        if type(bean.bc) is (list or tuple):
             bol_c = np.array(bean.bc).T
             split_flux = np.array_split(burstdata["col6"], len(bol_c))
             split_flux_err = np.array_spit(burstdata["col7"], len(bol_c))
