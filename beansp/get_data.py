@@ -256,8 +256,8 @@ Observation data read from {}:
             split_flux = np.array_split(burstdata["col6"], len(bol_c))
             split_flux_err = np.array_split(burstdata["col7"], len(bol_c))
             for i in range(len(bol_c)):
-                split_flux[i]["col6"] = split_flux[i]["col6"] * bol_c[i]
-                split_flux_err[i]["col7"] = split_flux_err[i]["col7"] * bol_c[i]
+                split_flux[i] = split_flux[i] * bol_c[i]
+                split_flux_err[i] = split_flux_err[i] * bol_c[i]
             bean.pflux = np.concatenate(split_flux)
             bean.pfluxe = np.concatenate(split_flux_err)
         else:
