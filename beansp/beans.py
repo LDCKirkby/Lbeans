@@ -1435,7 +1435,7 @@ class Beans:
         self.burstname = burstname
         self.gtiname = gtiname
         self.ref_ind = ref_ind
-        self.bc = bc
+
         self.continuous = continuous
         # the original "train" model generates a continuous train of
         # bursts covering the entire history
@@ -1498,6 +1498,19 @@ class Beans:
         self.default_theta = DEFAULT_THETA
 
         self.numburstssim = numburstssim
+        # If in ensemble mode, want the ability to apply a different bolometric correction to each burst, so accept a list of bc values.
+        # If bc is a single value, apply to all bursts; if a list, check length can be properly mapped to the number of bursts in data file
+        if type(bc) is list or tuple:
+            if numburstssim % len(bc) != 0:
+                logger.error(
+                    "Bolometric correction list is of incompatible length with number of bursts to simulate."
+                )
+                return
+            else:
+                self.bc = bc
+        else:
+            self.bc = bc
+
         self.lnprior = prior
         self.lnlike = lnlike
         self.corr = corr

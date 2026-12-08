@@ -248,13 +248,24 @@ Observation data read from {}:
         # If there's no observation data that indicates an "ensemble" mode run
         # Here we define some additional/alternate parameters for the
         # "ensemble" mode run
-        # Note that no bolometric correction is applied to the persistent
-        # fluxes, they're assumed bolometric
+        # If bolometric correction value bc is a list, then bc values are to be mapped onto the bursts
+        # If len(bc) = number of bursts, then each burst has its own bc value
+        # Otherwise the bc values are mapped onto the bursts in order
+        if type(bean.bc) is list or tuple:
+            bol_c = np.array(bean.bc).T
+            split_flux = np.array_split(burstdata["col6"], len(bol_c))
+            split_flux_err = np.array_spit(burstdata["col7"], len(bol_c))
+            for i in range(len(bol_c)):
+                split_flux[i]["col6"] = split_flux[i]["col6"] * bol_c[i]
+                split_flux_err[i]["col7"] = split_flux_err[i]["col7"] * bol_c[i]
+            bean.pflux = np.concatenate(split_flux)
+            bean.pfluxe = np.concatenate(split_flux_err)
+        else:
+            bean.pflux = np.array(burstdata["col6"]) * bean.bc
+            bean.pfluxe = np.array(burstdata["col7"]) * bean.bc
 
         tobs = burstdata["col1"]
         tobs_err = np.ones(len(tobs)) * 0.5
-        bean.pflux = np.array(burstdata["col6"])
-        bean.pfluxe = np.array(burstdata["col7"])
         bean.tdel = np.array(burstdata["col8"])
         bean.tdele = np.array(burstdata["col9"])
 
