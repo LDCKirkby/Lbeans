@@ -1500,7 +1500,7 @@ class Beans:
         self.numburstssim = numburstssim
         # If in ensemble mode, want the ability to apply a different bolometric correction to each burst, so accept a list of bc values.
         # If bc is a single value, apply to all bursts; if a list, check length can be properly mapped to the number of bursts in data file
-        if type(bc) is list or tuple:
+        if type(bc) is (list or tuple):
             if numburstssim % len(bc) != 0:
                 logger.error(
                     "Bolometric correction list is of incompatible length with number of bursts to simulate."
