@@ -4131,7 +4131,7 @@ persistent anisotropy factor (xi_p), burst anisotropy factor (xi_b)"""
                 # swap keys for values below to test out LaTeX approach
 
                 _df = pd.DataFrame(
-                    _samples, columns=[PARAM_LATEX[x] for x in self.tuple_order]
+                    _samples, columns=[PARAM_LATEX[x] for x in self.cc_parameters]
                 )
                 _chain = Chain(
                     samples=_df,
