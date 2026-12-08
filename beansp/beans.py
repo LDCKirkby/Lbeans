@@ -4135,8 +4135,15 @@ persistent anisotropy factor (xi_p), burst anisotropy factor (xi_b)"""
                 )
                 _chain = Chain(
                     samples=_df,
-                    name=f"beansp v{self.version} run {self.run_id} last {self.nsteps_completed - self.samples_burnin}/{self.nsteps_completed}",
+                    name="beansp v{} run {} last {}/{}".format(
+                        self.version,
+                        self.run_id,
+                        self.nsteps_completed - self.samples_burnin,
+                        self.nsteps_completed,
+                    ),
                 )
+                #    name=f"beansp v{self.version} run {self.run_id} last {self.nsteps_completed - self.samples_burnin}/{self.nsteps_completed}",
+                # )
 
                 self.cc = ChainConsumer().add_chain(_chain)
                 self.cc.set_override(ChainConfig(**CC_CONFIG))
